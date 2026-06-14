@@ -14,7 +14,201 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      community_reports: {
+        Row: {
+          created_at: string
+          description: string | null
+          fraud_type: string
+          id: string
+          last_reported_at: string
+          report_count: number
+          reported_by: string | null
+          target_type: string
+          target_value_hash: string
+          target_value_masked: string | null
+          verified: boolean
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          fraud_type: string
+          id?: string
+          last_reported_at?: string
+          report_count?: number
+          reported_by?: string | null
+          target_type: string
+          target_value_hash: string
+          target_value_masked?: string | null
+          verified?: boolean
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          fraud_type?: string
+          id?: string
+          last_reported_at?: string
+          report_count?: number
+          reported_by?: string | null
+          target_type?: string
+          target_value_hash?: string
+          target_value_masked?: string | null
+          verified?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "community_reports_reported_by_fkey"
+            columns: ["reported_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      credit_transactions: {
+        Row: {
+          amount: number
+          created_at: string
+          description: string | null
+          id: string
+          type: string
+          user_id: string
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          description?: string | null
+          id?: string
+          type: string
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          description?: string | null
+          id?: string
+          type?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "credit_transactions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          created_at: string
+          credits: number
+          email: string | null
+          full_name: string | null
+          id: string
+          plan: string
+          searches_this_month: number
+        }
+        Insert: {
+          created_at?: string
+          credits?: number
+          email?: string | null
+          full_name?: string | null
+          id: string
+          plan?: string
+          searches_this_month?: number
+        }
+        Update: {
+          created_at?: string
+          credits?: number
+          email?: string | null
+          full_name?: string | null
+          id?: string
+          plan?: string
+          searches_this_month?: number
+        }
+        Relationships: []
+      }
+      score_cache: {
+        Row: {
+          created_at: string
+          expires_at: string
+          id: string
+          raw_results: Json
+          risk_level: string
+          score: number
+          search_type: string
+          search_value_hash: string
+        }
+        Insert: {
+          created_at?: string
+          expires_at?: string
+          id?: string
+          raw_results: Json
+          risk_level: string
+          score: number
+          search_type: string
+          search_value_hash: string
+        }
+        Update: {
+          created_at?: string
+          expires_at?: string
+          id?: string
+          raw_results?: Json
+          risk_level?: string
+          score?: number
+          search_type?: string
+          search_value_hash?: string
+        }
+        Relationships: []
+      }
+      searches: {
+        Row: {
+          created_at: string
+          credits_used: number
+          id: string
+          result_data: Json
+          risk_level: string
+          score: number
+          search_type: string
+          search_value_hash: string
+          search_value_masked: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          credits_used?: number
+          id?: string
+          result_data: Json
+          risk_level: string
+          score: number
+          search_type: string
+          search_value_hash: string
+          search_value_masked: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          credits_used?: number
+          id?: string
+          result_data?: Json
+          risk_level?: string
+          score?: number
+          search_type?: string
+          search_value_hash?: string
+          search_value_masked?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "searches_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
