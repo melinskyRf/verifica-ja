@@ -146,7 +146,7 @@ export const runSearch = createServerFn({ method: "POST" })
         search_value_hash: valueHash,
         score: finalResult.score,
         risk_level: finalResult.riskLevel,
-        result_data: finalResult,
+        result_data: finalResult as any,
         credits_used: 1,
       })
       .select("id")
