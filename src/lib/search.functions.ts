@@ -129,7 +129,7 @@ export const runSearch = createServerFn({ method: "POST" })
           search_type: searchType,
           score,
           risk_level: riskLevel,
-          raw_results: { breakdown, apiResults },
+          raw_results: { breakdown, apiResults } as any,
           expires_at: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
         },
         { onConflict: "search_value_hash" },
