@@ -62,6 +62,7 @@ function SearchResult() {
         : "Atenção máxima. Esta entrada apresenta múltiplos indícios de fraude.";
 
   function share() {
+    if (!data) return;
     const text = `Verifiquei *${data.search_value_masked}* no VerificaJá: ${riskLabel(level)} (score ${data.score}/100). Confira: ${window.location.href}`;
     const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
     window.open(url, "_blank");
