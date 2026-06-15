@@ -42,26 +42,39 @@ function HomePage() {
 
       {/* Hero */}
       <section className="relative overflow-hidden">
-        <div className="absolute inset-0 -z-10 bg-gradient-to-b from-accent/40 via-background to-background" />
-        <div className="max-w-5xl mx-auto px-4 pt-16 pb-20 sm:pt-24 sm:pb-28 text-center">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface border border-border text-xs font-medium text-muted-foreground mb-6">
-            <Sparkles className="size-3.5 text-primary" /> 16 fontes oficiais e comunidade
+        <div
+          className="absolute inset-0 -z-10"
+          style={{ background: "var(--gradient-hero)" }}
+        />
+        <div className="absolute inset-x-0 top-0 -z-10 h-px bg-gradient-to-r from-transparent via-primary/40 to-transparent" />
+        <div className="max-w-5xl mx-auto px-4 pt-20 pb-24 sm:pt-28 sm:pb-32 text-center">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface/60 backdrop-blur border border-border text-xs font-medium text-muted-foreground mb-6">
+            <span className="relative flex size-2">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-60" />
+              <span className="relative inline-flex size-2 rounded-full bg-primary" />
+            </span>
+            16 fontes oficiais + comunidade
           </div>
-          <h1 className="text-4xl sm:text-6xl font-extrabold tracking-tight max-w-3xl mx-auto">
-            Verifique antes de <span className="text-primary">pagar</span>.
+          <h1 className="text-5xl sm:text-7xl font-extrabold tracking-tight max-w-3xl mx-auto leading-[1.05]">
+            Verifique antes de{" "}
+            <span className="bg-clip-text text-transparent" style={{ backgroundImage: "var(--gradient-primary)" }}>
+              pagar
+            </span>
+            .
           </h1>
-          <p className="mt-5 text-lg text-muted-foreground max-w-2xl mx-auto">
-            Descubra se um número, CPF, email ou chave PIX está associado a golpes — em segundos, antes de fazer qualquer negócio.
+          <p className="mt-6 text-lg sm:text-xl text-muted-foreground max-w-2xl mx-auto">
+            Descubra em segundos se um número, CPF, email ou chave PIX está associado a golpes — antes de fechar qualquer negócio.
           </p>
 
           <div className="mt-10 max-w-2xl mx-auto">
-            <SearchBar size="hero" loading={loading} onSubmit={handleSearch} />
-            <p className="mt-4 inline-flex items-center gap-2 text-xs text-muted-foreground">
+            <SearchBar size="hero" loading={loading} onSubmit={handleSearch} showExamples />
+            <p className="mt-5 inline-flex items-center gap-2 text-xs text-muted-foreground">
               <Lock className="size-3.5" /> Dados criptografados · LGPD · 3 consultas grátis ao cadastrar
             </p>
           </div>
         </div>
       </section>
+
 
       {/* How it works */}
       <section className="max-w-5xl mx-auto px-4 py-16 w-full">
