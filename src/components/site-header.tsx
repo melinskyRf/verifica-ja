@@ -1,5 +1,5 @@
 import { Link, useRouter } from "@tanstack/react-router";
-import { ShieldCheck, LogOut } from "lucide-react";
+import { LogOut } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useEffect, useState } from "react";
 
@@ -25,18 +25,15 @@ export function SiteHeader() {
   }
 
   return (
-    <header className="sticky top-0 z-40 backdrop-blur bg-background/80 border-b border-border">
+    <header className="sticky top-0 z-40 bg-background border-b border-border">
       <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
-        <Link to="/" className="flex items-center gap-2 font-bold text-lg">
-          <span className="inline-flex items-center justify-center size-8 rounded-lg bg-primary text-primary-foreground">
-            <ShieldCheck className="size-5" />
-          </span>
-          <span>Verifica<span className="text-primary">Já</span></span>
+        <Link to="/" className="font-bold text-base tracking-tight">
+          Verifica<span className="text-primary">Já</span>
         </Link>
-        <nav className="flex items-center gap-1 sm:gap-2">
+        <nav className="flex items-center gap-1 sm:gap-3">
           <Link
             to="/plans"
-            className="px-3 py-2 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
+            className="px-2 py-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors"
           >
             Planos
           </Link>
@@ -44,13 +41,13 @@ export function SiteHeader() {
             <>
               <Link
                 to="/dashboard"
-                className="px-3 py-2 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
+                className="px-2 py-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors"
               >
                 Painel
               </Link>
               <button
                 onClick={logout}
-                className="px-3 py-2 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors inline-flex items-center gap-1.5"
+                className="px-2 py-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors inline-flex items-center gap-1"
                 aria-label="Sair"
               >
                 <LogOut className="size-4" />
@@ -60,7 +57,7 @@ export function SiteHeader() {
           ) : (
             <Link
               to="/auth"
-              className="ml-1 px-4 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-semibold hover:opacity-90 transition-opacity"
+              className="ml-1 px-4 py-2 rounded-md border border-border text-sm font-medium hover:border-primary/50 hover:text-primary transition-colors"
             >
               Entrar
             </Link>

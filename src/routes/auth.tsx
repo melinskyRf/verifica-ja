@@ -3,7 +3,7 @@ import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
 import { SiteHeader } from "@/components/site-header";
-import { ShieldCheck, Loader2, Mail, Lock } from "lucide-react";
+import { Loader2, Mail, Lock } from "lucide-react";
 import { toast } from "sonner";
 import { z } from "zod";
 
@@ -80,28 +80,23 @@ function AuthPage() {
     <div className="min-h-screen flex flex-col">
       <SiteHeader />
       <div className="flex-1 flex items-center justify-center px-4 py-12">
-        <div className="w-full max-w-md">
-          <div className="bg-surface rounded-2xl shadow-card border border-border p-8">
-            <div className="flex justify-center mb-6">
-              <span className="size-12 rounded-xl bg-primary text-primary-foreground inline-flex items-center justify-center">
-                <ShieldCheck className="size-6" />
-              </span>
-            </div>
-            <h1 className="text-2xl font-bold text-center mb-2">
+        <div className="w-full max-w-sm">
+          <div className="bg-surface rounded-xl border border-border p-6 sm:p-8">
+            <h1 className="text-xl font-bold mb-1">
               {mode === "login" ? "Entrar" : "Criar conta"}
             </h1>
-            <p className="text-sm text-muted-foreground text-center mb-6">
+            <p className="text-sm text-muted-foreground mb-6">
               {mode === "login"
-                ? "Acesse seu painel e veja seu histórico de consultas."
+                ? "Acesse seu painel e veja seu histórico."
                 : "Comece grátis com 3 consultas por mês."}
             </p>
 
             <button
               onClick={google}
               disabled={loading}
-              className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-lg border border-border bg-background hover:bg-muted transition-colors font-medium disabled:opacity-50"
+              className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-md border border-border bg-background hover:bg-muted transition-colors text-sm font-medium disabled:opacity-50"
             >
-              <svg className="size-5" viewBox="0 0 48 48">
+              <svg className="size-4" viewBox="0 0 48 48">
                 <path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.9 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.3-.4-3.5z"/>
                 <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 16 19 13 24 13c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/>
                 <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35 26.7 36 24 36c-5.3 0-9.6-3.1-11.3-7.5l-6.5 5C9.5 39.6 16.2 44 24 44z"/>
@@ -110,20 +105,20 @@ function AuthPage() {
               Continuar com Google
             </button>
 
-            <div className="my-5 flex items-center gap-3 text-xs text-muted-foreground">
+            <div className="my-4 flex items-center gap-3 text-xs text-muted-foreground">
               <div className="flex-1 border-t border-border" />
               ou
               <div className="flex-1 border-t border-border" />
             </div>
 
-            <form onSubmit={submit} className="space-y-3">
+            <form onSubmit={submit} className="space-y-2.5">
               {mode === "register" && (
                 <input
                   type="text"
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   placeholder="Seu nome"
-                  className="w-full px-4 py-3 rounded-lg border border-input bg-background outline-none focus:border-primary"
+                  className="w-full px-3 py-2.5 rounded-md border border-input bg-background outline-none focus:border-primary text-sm"
                 />
               )}
               <div className="relative">
@@ -134,7 +129,7 @@ function AuthPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="seu@email.com"
-                  className="w-full pl-10 pr-4 py-3 rounded-lg border border-input bg-background outline-none focus:border-primary"
+                  className="w-full pl-9 pr-3 py-2.5 rounded-md border border-input bg-background outline-none focus:border-primary text-sm"
                 />
               </div>
               <div className="relative">
@@ -146,15 +141,15 @@ function AuthPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Senha (mín. 6 caracteres)"
-                  className="w-full pl-10 pr-4 py-3 rounded-lg border border-input bg-background outline-none focus:border-primary"
+                  className="w-full pl-9 pr-3 py-2.5 rounded-md border border-input bg-background outline-none focus:border-primary text-sm"
                 />
               </div>
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-lg bg-primary text-primary-foreground font-semibold hover:opacity-90 disabled:opacity-50 transition-opacity"
+                className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-md bg-primary text-primary-foreground font-medium hover:opacity-90 disabled:opacity-50 transition-opacity text-sm"
               >
-                {loading ? <Loader2 className="size-5 animate-spin" /> : mode === "login" ? "Entrar" : "Criar conta grátis"}
+                {loading ? <Loader2 className="size-4 animate-spin" /> : mode === "login" ? "Entrar" : "Criar conta grátis"}
               </button>
             </form>
 
