@@ -9,30 +9,23 @@ interface RiskBadgeProps {
 }
 
 const config = {
-  safe: { label: "SEGURO", Icon: ShieldCheck, bg: "bg-safe text-safe-foreground" },
-  warning: { label: "ATENÇÃO", Icon: ShieldAlert, bg: "bg-warning text-warning-foreground" },
-  danger: { label: "ALTO RISCO", Icon: ShieldX, bg: "bg-danger text-danger-foreground" },
+  safe: { label: "Seguro", Icon: ShieldCheck, color: "text-safe" },
+  warning: { label: "Atenção", Icon: ShieldAlert, color: "text-warning" },
+  danger: { label: "Alto risco", Icon: ShieldX, color: "text-danger" },
 } as const;
 
 const sizes = {
-  sm: "px-2.5 py-1 text-xs gap-1.5",
-  md: "px-3.5 py-1.5 text-sm gap-2",
-  lg: "px-5 py-2.5 text-base gap-2.5",
+  sm: "text-xs gap-1.5",
+  md: "text-sm gap-2",
+  lg: "text-base gap-2",
 } as const;
 
-const iconSizes = { sm: 14, md: 16, lg: 20 };
+const iconSizes = { sm: 14, md: 16, lg: 18 };
 
 export function RiskBadge({ level, size = "md", className }: RiskBadgeProps) {
-  const { label, Icon, bg } = config[level];
+  const { label, Icon, color } = config[level];
   return (
-    <span
-      className={cn(
-        "inline-flex items-center rounded-full font-semibold tracking-wide uppercase",
-        bg,
-        sizes[size],
-        className,
-      )}
-    >
+    <span className={cn("inline-flex items-center font-medium", color, sizes[size], className)}>
       <Icon size={iconSizes[size]} />
       {label}
     </span>
