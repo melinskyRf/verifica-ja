@@ -7,10 +7,17 @@ export function detectSearchType(value: string): SearchType {
   if (!v) return "unknown";
   if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return "email";
 
-  const cleaned = v.replace(/\D/g, "");
+  // PIX random key (uuid)
+  if (/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(v)) return "pix_key";
+
+  let cleaned = v.replace(/\D/g, "");
+  // Strip Brazil country code if present
+  if ((cleaned.length === 12 || cleaned.length === 13) && cleaned.startsWith("55")) {
+    cleaned = cleaned.slice(2);
+  }
   // CNPJ
   if (cleaned.length === 14) return "cpf";
-  // Phone vs CPF: phones have valid DDD (11-99) AND start with 9 on cellular
+  // 11 digits: mobile (DDD + 9xxxxxxxx) vs CPF
   if (cleaned.length === 11) {
     const ddd = parseInt(cleaned.substring(0, 2), 10);
     const third = cleaned.charAt(2);
@@ -21,8 +28,8 @@ export function detectSearchType(value: string): SearchType {
     const ddd = parseInt(cleaned.substring(0, 2), 10);
     if (ddd >= 11 && ddd <= 99) return "phone";
   }
-  // PIX random key (uuid)
-  if (/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(v)) return "pix_key";
+  // 8-9 digit local phone without DDD
+  if (cleaned.length === 8 || cleaned.length === 9) return "phone";
   return "unknown";
 }
 
