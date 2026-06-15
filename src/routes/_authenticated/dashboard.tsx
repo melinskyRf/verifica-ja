@@ -52,19 +52,33 @@ function Dashboard() {
   return (
     <div className="min-h-screen flex flex-col">
       <SiteHeader />
-      <main className="flex-1 max-w-5xl mx-auto w-full px-4 py-8 sm:py-12">
-        <div className="flex items-center justify-between mb-2 flex-wrap gap-2">
-          <h1 className="text-2xl sm:text-3xl font-bold">Olá, {profile?.full_name?.split(" ")[0] ?? "amigo(a)"} 👋</h1>
-          <Link to="/plans" className="text-sm font-medium text-primary hover:underline inline-flex items-center gap-1">
-            Ver planos <ArrowUpRight className="size-3.5" />
-          </Link>
-        </div>
-        <p className="text-muted-foreground mb-8">Verifique qualquer contato antes de fazer negócio.</p>
+      <main className="flex-1 max-w-6xl mx-auto w-full px-4 py-8 sm:py-12">
+        {/* Hero card */}
+        <div
+          className="relative overflow-hidden rounded-3xl border border-border bg-surface p-6 sm:p-10 mb-8"
+          style={{ backgroundImage: "var(--gradient-hero)" }}
+        >
+          <div className="flex items-start justify-between gap-4 flex-wrap mb-6">
+            <div>
+              <p className="text-xs uppercase tracking-[0.2em] text-primary font-semibold mb-2">Painel</p>
+              <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight">
+                Olá, {profile?.full_name?.split(" ")[0] ?? "amigo(a)"}
+              </h1>
+              <p className="text-muted-foreground mt-1.5">Verifique qualquer contato antes de fazer negócio.</p>
+            </div>
+            <Link
+              to="/plans"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-surface border border-border text-sm font-medium hover:border-primary/50 transition-colors"
+            >
+              Ver planos <ArrowUpRight className="size-4" />
+            </Link>
+          </div>
 
-        <SearchBar size="hero" loading={mutation.isPending} onSubmit={(v) => mutation.mutate(v)} />
+          <SearchBar size="hero" loading={mutation.isPending} onSubmit={(v) => mutation.mutate(v)} showExamples />
+        </div>
 
         {/* Stats grid */}
-        <div className="grid sm:grid-cols-3 gap-4 mt-8">
+        <div className="grid sm:grid-cols-3 gap-4">
           <StatCard
             icon={<Zap className="size-5" />}
             label="Créditos restantes"
@@ -75,6 +89,7 @@ function Dashboard() {
           <StatCard icon={<History className="size-5" />} label="Consultas feitas" value={stats.total} sub="No total" />
           <StatCard icon={<AlertTriangle className="size-5" />} label="Alertas encontrados" value={stats.alerts} sub="Atenção ou risco" />
         </div>
+
 
         {/* History */}
         <section className="mt-10">
