@@ -55,8 +55,8 @@ function Dashboard() {
       <main className="flex-1 max-w-5xl mx-auto w-full px-4 py-8 sm:py-10">
         <div className="flex items-start justify-between gap-4 flex-wrap mb-6">
           <div>
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">
-              Olá, {profile?.full_name?.split(" ")[0] ?? "amigo(a)"}
+            <h1 className="font-display text-4xl sm:text-5xl tracking-tight">
+              Olá, <em className="text-primary">{profile?.full_name?.split(" ")[0] ?? "amigo(a)"}</em>
             </h1>
             <p className="text-muted-foreground mt-1 text-sm">Verifique qualquer contato antes de fazer negócio.</p>
           </div>
@@ -67,6 +67,19 @@ function Dashboard() {
             Ver planos <ArrowUpRight className="size-4" />
           </Link>
         </div>
+
+        {profile && profile.credits <= 0 && (
+          <div className="mb-4 p-4 rounded-xl border border-warning/30 bg-warning/5 flex items-start gap-3">
+            <AlertTriangle className="size-5 text-warning shrink-0 mt-0.5" />
+            <div className="flex-1">
+              <p className="text-sm font-medium text-warning">Você ficou sem créditos</p>
+              <p className="text-xs text-muted-foreground mt-0.5">Faça upgrade para continuar verificando contatos.</p>
+            </div>
+            <Link to="/plans" className="px-3 py-1.5 rounded-md bg-warning text-warning-foreground text-xs font-medium hover:opacity-90 shrink-0">
+              Ver planos
+            </Link>
+          </div>
+        )}
 
         <SearchBar size="hero" loading={mutation.isPending} onSubmit={(v) => mutation.mutate(v)} showExamples />
 
