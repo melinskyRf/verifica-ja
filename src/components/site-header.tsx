@@ -1,5 +1,5 @@
 import { Link, useRouter } from "@tanstack/react-router";
-import { LogOut } from "lucide-react";
+import { LogOut, ShieldCheck } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useEffect, useState } from "react";
 
@@ -27,8 +27,11 @@ export function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 bg-background border-b border-border">
       <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
-        <Link to="/" className="font-bold text-base tracking-tight">
-          Verifica<span className="text-primary">Já</span>
+        <Link to="/" className="inline-flex items-center gap-2 font-semibold text-base tracking-tight">
+          <span className="inline-flex items-center justify-center size-7 rounded-md bg-primary/15 text-primary">
+            <ShieldCheck className="size-4" />
+          </span>
+          Verifica<span className="font-display text-primary italic text-lg leading-none -ml-0.5">Já</span>
         </Link>
         <nav className="flex items-center gap-1 sm:gap-3">
           <Link

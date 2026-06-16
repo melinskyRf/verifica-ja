@@ -26,7 +26,7 @@ function Plans() {
       <SiteHeader />
       <main className="flex-1 max-w-6xl mx-auto px-4 py-10 sm:py-14 w-full">
         <div className="text-center max-w-xl mx-auto mb-10">
-          <h1 className="text-3xl sm:text-4xl font-bold mb-2">Planos</h1>
+          <h1 className="font-display text-5xl sm:text-6xl mb-3">Planos <em className="text-primary">simples</em>.</h1>
           <p className="text-muted-foreground text-sm">Comece grátis. Faça upgrade conforme cresce o volume.</p>
         </div>
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
