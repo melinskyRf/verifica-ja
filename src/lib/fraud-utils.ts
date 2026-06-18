@@ -2,34 +2,66 @@
 
 export type SearchType = "phone" | "cpf" | "email" | "pix_key" | "unknown";
 
+// DDDs válidos no Brasil (resumido — todos os atualmente em uso)
+const VALID_DDDS = new Set([
+  11,12,13,14,15,16,17,18,19,21,22,24,27,28,31,32,33,34,35,37,38,41,42,43,44,45,46,
+  47,48,49,51,53,54,55,61,62,63,64,65,66,67,68,69,71,73,74,75,77,79,81,82,83,84,85,
+  86,87,88,89,91,92,93,94,95,96,97,98,99,
+]);
+
 export function detectSearchType(value: string): SearchType {
   const v = value.trim();
   if (!v) return "unknown";
+
+  // Email
   if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return "email";
 
   // PIX random key (uuid)
   if (/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(v)) return "pix_key";
 
+  // Valores mascarados: detecta pela forma da máscara
+  if (v.includes("*")) {
+    if (v.includes("@")) return "email";
+    // CPF mascarado: 123.***.***-09
+    if (/^\d{2,3}\.?\*+\.?\*+[-./]?\d{2}$/.test(v.replace(/\s/g, ""))) return "cpf";
+    // CNPJ mascarado: 12.***.***/****-90
+    if (/\*+\/?\*+/.test(v) && /\d{2}$/.test(v) && v.includes("/")) return "cpf";
+    // Telefone mascarado: (11) 9****-1234
+    if (/^\(?\d{2}\)?\s?9?\*+-?\d{4}$/.test(v.replace(/\s/g, ""))) return "phone";
+    return "pix_key";
+  }
+
   let cleaned = v.replace(/\D/g, "");
-  // Strip Brazil country code if present
+  // Remove DDI Brasil
   if ((cleaned.length === 12 || cleaned.length === 13) && cleaned.startsWith("55")) {
     cleaned = cleaned.slice(2);
   }
+
   // CNPJ
   if (cleaned.length === 14) return "cpf";
-  // 11 digits: mobile (DDD + 9xxxxxxxx) vs CPF
+
+  // 11 dígitos: pode ser CPF ou celular. Decidir por máscara + DDD + nono dígito.
   if (cleaned.length === 11) {
-    const ddd = parseInt(cleaned.substring(0, 2), 10);
+    const ddd = parseInt(cleaned.slice(0, 2), 10);
     const third = cleaned.charAt(2);
-    if (ddd >= 11 && ddd <= 99 && third === "9") return "phone";
+    const hasPhoneMask = /[()\s-]/.test(v) && !/[./]/.test(v);
+    const hasCpfMask = /\d{3}\.\d{3}\.\d{3}-?\d{2}/.test(v);
+    if (hasCpfMask) return "cpf";
+    if (hasPhoneMask && VALID_DDDS.has(ddd)) return "phone";
+    // Sem máscara: celular começa com DDD válido + 9
+    if (VALID_DDDS.has(ddd) && third === "9") return "phone";
     return "cpf";
   }
+
+  // 10 dígitos: fixo com DDD
   if (cleaned.length === 10) {
-    const ddd = parseInt(cleaned.substring(0, 2), 10);
-    if (ddd >= 11 && ddd <= 99) return "phone";
+    const ddd = parseInt(cleaned.slice(0, 2), 10);
+    if (VALID_DDDS.has(ddd)) return "phone";
   }
-  // 8-9 digit local phone without DDD
+
+  // 8-9 dígitos: telefone local
   if (cleaned.length === 8 || cleaned.length === 9) return "phone";
+
   return "unknown";
 }
 

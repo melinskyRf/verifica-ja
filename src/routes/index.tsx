@@ -95,11 +95,13 @@ function HomePage() {
 
       {/* STATS */}
       <section className="border-b border-border">
-        <div className="max-w-5xl mx-auto px-4 py-8 grid grid-cols-2 sm:grid-cols-4 gap-4">
+        <div className="max-w-5xl mx-auto px-4 py-10 grid grid-cols-2 sm:grid-cols-4 gap-px bg-border rounded-xl overflow-hidden mt-px">
           {STATS.map((s) => (
-            <div key={s.label} className="text-center sm:text-left">
-              <div className="font-display text-3xl sm:text-4xl text-foreground tabular-nums">{s.value}</div>
-              <div className="text-xs text-muted-foreground mt-1 uppercase tracking-wider">{s.label}</div>
+            <div key={s.label} className="bg-background px-5 py-6 text-center sm:text-left">
+              <div className="font-display text-3xl sm:text-4xl tabular-nums bg-gradient-primary bg-clip-text text-transparent">
+                {s.value}
+              </div>
+              <div className="text-[11px] text-muted-foreground mt-1.5 uppercase tracking-[0.12em]">{s.label}</div>
             </div>
           ))}
         </div>
@@ -180,7 +182,7 @@ function HomePage() {
           </p>
           <button
             onClick={() => router.navigate({ to: "/auth" })}
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-md bg-primary text-primary-foreground text-sm font-medium hover:opacity-90 transition-opacity"
+            className="btn-primary"
           >
             Começar grátis
           </button>

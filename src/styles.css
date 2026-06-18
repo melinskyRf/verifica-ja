@@ -45,6 +45,8 @@
   --color-surface-foreground: var(--surface-foreground);
 
   --shadow-card: 0 1px 2px 0 rgb(0 0 0 / 0.25), 0 4px 12px -4px rgb(0 0 0 / 0.3);
+  --shadow-glow: 0 0 0 1px color-mix(in oklab, var(--primary) 25%, transparent),
+                 0 8px 32px -8px color-mix(in oklab, var(--primary) 35%, transparent);
 }
 
 :root {
@@ -65,6 +67,7 @@
   /* Verde terroso, menos neon */
   --primary: oklch(0.68 0.10 158);
   --primary-foreground: oklch(0.10 0.03 158);
+  --primary-glow: oklch(0.78 0.13 158);
 
   --secondary: oklch(0.18 0.008 80);
   --secondary-foreground: oklch(0.94 0.005 80);
@@ -89,6 +92,8 @@
   --warning-foreground: oklch(0.15 0.04 78);
   --danger: oklch(0.55 0.18 22);
   --danger-foreground: oklch(0.99 0 0);
+
+  --gradient-primary: linear-gradient(135deg, var(--primary), var(--primary-glow));
 }
 
 @layer base {
@@ -100,6 +105,7 @@
     -webkit-font-smoothing: antialiased;
   }
   h1, h2, h3, h4 { letter-spacing: -0.015em; }
+  ::selection { background: color-mix(in oklab, var(--primary) 35%, transparent); color: var(--foreground); }
 }
 
 @utility font-display {
@@ -113,5 +119,40 @@
 @utility bg-hero-grain {
   background-image:
     radial-gradient(ellipse 80% 50% at 50% -10%, color-mix(in oklab, var(--primary) 18%, transparent), transparent 70%),
-    radial-gradient(circle at 20% 90%, color-mix(in oklab, var(--primary) 6%, transparent), transparent 50%);
+    radial-gradient(circle at 20% 90%, color-mix(in oklab, var(--primary) 6%, transparent), transparent 50%),
+    radial-gradient(circle at 80% 20%, color-mix(in oklab, var(--primary) 4%, transparent), transparent 40%);
+}
+
+@utility bg-gradient-primary {
+  background-image: var(--gradient-primary);
+}
+
+@utility shadow-glow {
+  box-shadow: var(--shadow-glow);
+}
+
+@utility btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.5rem;
+  border-radius: var(--radius);
+  background-image: var(--gradient-primary);
+  color: var(--primary-foreground);
+  font-weight: 600;
+  font-size: 0.875rem;
+  transition: all 0.2s ease;
+  box-shadow: 0 4px 16px -4px color-mix(in oklab, var(--primary) 40%, transparent);
+}
+@utility btn-primary {
+  &:hover { box-shadow: var(--shadow-glow); transform: translateY(-1px); }
+  &:active { transform: translateY(0); }
+}
+
+@utility divider-soft {
+  border-top: 1px solid var(--color-border);
+  background: linear-gradient(to right, transparent, color-mix(in oklab, var(--primary) 12%, transparent), transparent);
+  height: 1px;
+  border: 0;
 }
