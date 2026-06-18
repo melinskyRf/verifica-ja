@@ -42,8 +42,8 @@ export function SearchBar({
       <form onSubmit={handle}>
         <div
           className={cn(
-            "group relative flex items-center bg-surface rounded-xl border border-border transition-colors",
-            "focus-within:border-primary/50",
+            "group relative flex items-center bg-surface rounded-xl border border-border transition-all",
+            "focus-within:border-primary/60 focus-within:shadow-glow",
             isHero ? "p-1.5" : "p-1",
           )}
         >
@@ -61,7 +61,7 @@ export function SearchBar({
             )}
           />
           {type !== "unknown" && (
-            <span className="hidden sm:inline mr-2 text-xs text-muted-foreground font-medium">
+            <span className="hidden sm:inline mr-2 text-[10px] uppercase tracking-wider text-primary/80 font-semibold px-2 py-0.5 rounded-md bg-primary/10 border border-primary/20">
               {type === "phone" ? "Tel." : type === "cpf" ? "CPF" : type === "email" ? "Email" : "PIX"}
             </span>
           )}
@@ -69,9 +69,9 @@ export function SearchBar({
             type="submit"
             disabled={loading || !value.trim()}
             className={cn(
-              "inline-flex items-center justify-center gap-1.5 rounded-lg font-medium transition-colors",
-              "bg-primary text-primary-foreground hover:opacity-90",
-              "disabled:opacity-40 disabled:cursor-not-allowed",
+              "inline-flex items-center justify-center gap-1.5 rounded-lg font-medium transition-all",
+              "bg-gradient-primary text-primary-foreground hover:shadow-glow",
+              "disabled:opacity-40 disabled:cursor-not-allowed disabled:shadow-none",
               isHero ? "px-5 py-2.5 text-sm" : "px-4 py-2 text-sm",
             )}
           >
