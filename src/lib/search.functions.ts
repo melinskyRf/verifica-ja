@@ -175,24 +175,48 @@ export const runSearch = createServerFn({ method: "POST" })
 
 export const submitReport = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: { value: string; fraudType: string; description?: string }) =>
-    z
-      .object({
-        value: z.string().trim().min(3).max(200),
-        fraudType: z.string().min(1).max(40),
-        description: z.string().max(500).optional(),
-      })
-      .parse(input),
+  .inputValidator(
+    (input: { value?: string; searchId?: string; fraudType: string; description?: string }) =>
+      z
+        .object({
+          value: z.string().trim().min(3).max(200).optional(),
+          searchId: z.string().uuid().optional(),
+          fraudType: z.string().min(1).max(40),
+          description: z.string().max(500).optional(),
+        })
+        .refine((d) => d.value || d.searchId, {
+          message: "Informe um valor ou searchId.",
+        })
+        .parse(input),
   )
   .handler(async ({ data, context }) => {
-    const { userId } = context;
+    const { userId, supabase } = context;
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
-    const searchType = detectSearchType(data.value);
-    if (searchType === "unknown") throw new Error("Formato inválido.");
-    const normalized = normalizeValue(data.value, searchType);
-    const valueHash = await hashValue(normalized);
-    const masked = maskValue(data.value, searchType);
+    let searchType: ReturnType<typeof detectSearchType>;
+    let valueHash: string;
+    let masked: string;
+
+    if (data.searchId) {
+      // Denúncia a partir de uma consulta existente — usa o hash já gravado
+      const { data: row, error } = await supabase
+        .from("searches")
+        .select("search_type, search_value_hash, search_value_masked")
+        .eq("id", data.searchId)
+        .eq("user_id", userId)
+        .single();
+      if (error || !row) throw new Error("Consulta não encontrada.");
+      searchType = row.search_type as any;
+      valueHash = row.search_value_hash;
+      masked = row.search_value_masked;
+    } else {
+      const value = data.value!;
+      searchType = detectSearchType(value);
+      if (searchType === "unknown") throw new Error("Formato inválido.");
+      const normalized = normalizeValue(value, searchType);
+      valueHash = await hashValue(normalized);
+      masked = maskValue(value, searchType);
+    }
 
     const { data: existing } = await supabaseAdmin
       .from("community_reports")

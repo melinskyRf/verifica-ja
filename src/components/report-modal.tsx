@@ -10,17 +10,26 @@ import { Loader2, Flag } from "lucide-react";
 interface ReportModalProps {
   open: boolean;
   onClose: () => void;
-  value: string;
+  /** Valor cru (apenas quando denunciando fora de uma consulta) */
+  value?: string;
+  /** Versão mascarada apenas para exibição */
   masked: string;
+  /** ID da consulta — preferido; evita ter que enviar valor mascarado */
+  searchId?: string;
 }
 
-export function ReportModal({ open, onClose, value, masked }: ReportModalProps) {
+export function ReportModal({ open, onClose, value, masked, searchId }: ReportModalProps) {
   const [fraudType, setFraudType] = useState<string>(FRAUD_TYPES[0].value);
   const [description, setDescription] = useState("");
   const submit = useServerFn(submitReport);
 
   const mutation = useMutation({
-    mutationFn: () => submit({ data: { value, fraudType, description } }),
+    mutationFn: () =>
+      submit({
+        data: searchId
+          ? { searchId, fraudType, description }
+          : { value: value ?? "", fraudType, description },
+      }),
     onSuccess: () => {
       toast.success("Denúncia registrada. Obrigado por proteger a comunidade!");
       onClose();

@@ -246,7 +246,7 @@ function SearchResult() {
       <ReportModal
         open={reportOpen}
         onClose={() => setReportOpen(false)}
-        value={data.search_value_masked}
+        searchId={data.id}
         masked={data.search_value_masked}
       />
     </div>
