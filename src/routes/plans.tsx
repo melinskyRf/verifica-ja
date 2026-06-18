@@ -1,75 +1,211 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
-import { Check } from "lucide-react";
+import { Check, Zap, Infinity as InfinityIcon, Sparkles } from "lucide-react";
 
 export const Route = createFileRoute("/plans")({
   head: () => ({
     meta: [
       { title: "Planos — VerificaJá" },
-      { name: "description", content: "Escolha o plano ideal: gratuito, Starter, Pro ou Ilimitado." },
+      { name: "description", content: "Plano Ilimitado por R$145/mês ou pacotes avulsos a partir de R$9,90." },
     ],
   }),
   component: Plans,
 });
 
 const PLANS = [
-  { name: "Grátis", price: "R$0", period: "/mês", searches: "3 consultas / mês", featured: false, cta: "Começar", features: ["3 consultas mensais", "Acesso a todas as fontes", "Denúncias da comunidade"] },
-  { name: "Starter", price: "R$47", period: "/mês", searches: "50 consultas / mês", featured: false, cta: "Assinar", features: ["50 consultas mensais", "Histórico ilimitado", "Suporte por email"] },
-  { name: "Pro", price: "R$97", period: "/mês", searches: "200 consultas / mês", featured: true, cta: "Assinar Pro", features: ["200 consultas mensais", "Exportar relatórios", "Suporte prioritário", "API (em breve)"] },
-  { name: "Ilimitado", price: "R$197", period: "/mês", searches: "Sem limite", featured: false, cta: "Assinar", features: ["Consultas ilimitadas", "Acesso à API", "Suporte dedicado"] },
+  {
+    name: "Grátis",
+    price: "R$0",
+    period: "/mês",
+    tagline: "Para experimentar",
+    cta: "Começar grátis",
+    href: "/auth",
+    features: ["3 consultas mensais", "Acesso a todas as fontes", "Denúncias da comunidade"],
+  },
+  {
+    name: "Starter",
+    price: "R$47",
+    period: "/mês",
+    tagline: "Uso pessoal regular",
+    cta: "Assinar Starter",
+    href: "/auth",
+    features: ["50 consultas mensais", "Histórico ilimitado", "Suporte por email"],
+  },
+  {
+    name: "Pro",
+    price: "R$97",
+    period: "/mês",
+    tagline: "Para profissionais",
+    cta: "Assinar Pro",
+    href: "/auth",
+    features: ["200 consultas mensais", "Exportar relatórios em PDF", "Suporte prioritário", "API (em breve)"],
+  },
+  {
+    name: "Ilimitado",
+    price: "R$145",
+    period: "/mês",
+    tagline: "Sem limite de consultas",
+    cta: "Assinar Ilimitado",
+    href: "/auth",
+    featured: true,
+    features: [
+      "Consultas ilimitadas",
+      "Exportar relatórios em PDF",
+      "Acesso à API",
+      "Suporte dedicado",
+      "Sem cobrança por uso",
+    ],
+  },
+];
+
+const PACKS = [
+  { uses: 10, price: "R$9,90", per: "R$0,99 / consulta" },
+  { uses: 20, price: "R$19,90", per: "R$1,00 / consulta", popular: true },
+  { uses: 35, price: "R$35,90", per: "R$1,03 / consulta" },
 ];
 
 function Plans() {
   return (
     <div className="min-h-screen flex flex-col">
       <SiteHeader />
-      <main className="flex-1 max-w-6xl mx-auto px-4 py-10 sm:py-14 w-full">
-        <div className="text-center max-w-xl mx-auto mb-10">
-          <h1 className="font-display text-5xl sm:text-6xl mb-3">Planos <em className="text-primary">simples</em>.</h1>
-          <p className="text-muted-foreground text-sm">Comece grátis. Faça upgrade conforme cresce o volume.</p>
-        </div>
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          {PLANS.map((p) => (
-            <div
-              key={p.name}
-              className={`relative p-5 rounded-xl border bg-surface flex flex-col ${
-                p.featured ? "border-primary/60" : "border-border"
-              }`}
-            >
-              {p.featured && (
-                <span className="absolute -top-2.5 left-4 px-2 py-0.5 rounded text-[10px] font-medium bg-primary text-primary-foreground uppercase tracking-wider">
-                  Popular
-                </span>
-              )}
-              <h2 className="font-semibold text-base">{p.name}</h2>
-              <div className="mt-2 flex items-baseline gap-1">
-                <span className="text-3xl font-bold">{p.price}</span>
-                <span className="text-muted-foreground text-xs">{p.period}</span>
-              </div>
-              <p className="text-xs text-muted-foreground mt-0.5">{p.searches}</p>
-              <ul className="mt-4 space-y-1.5 text-sm flex-1">
-                {p.features.map((f) => (
-                  <li key={f} className="flex items-start gap-2">
-                    <Check className="size-3.5 text-primary mt-0.5 shrink-0" />
-                    <span className="text-muted-foreground">{f}</span>
-                  </li>
-                ))}
-              </ul>
-              <Link
-                to="/auth"
-                className={`mt-5 inline-flex items-center justify-center px-4 py-2 rounded-md text-sm font-medium transition-opacity hover:opacity-90 ${
-                  p.featured ? "bg-primary text-primary-foreground" : "border border-border hover:border-primary/50"
+      <main className="flex-1 w-full">
+        {/* HERO */}
+        <section className="relative bg-hero-grain border-b border-border">
+          <div className="max-w-6xl mx-auto px-4 py-16 sm:py-24 text-center">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-border bg-surface/50 text-xs text-muted-foreground mb-6">
+              <Sparkles className="size-3 text-primary" />
+              Planos transparentes, sem fidelidade
+            </div>
+            <h1 className="font-display text-5xl sm:text-7xl leading-[0.95] mb-4">
+              Escolha como <em className="text-primary">verificar</em>.
+            </h1>
+            <p className="text-muted-foreground max-w-xl mx-auto text-base">
+              Assine um plano mensal ou compre pacotes avulsos. Pague apenas pelo que precisa.
+            </p>
+          </div>
+        </section>
+
+        {/* MONTHLY PLANS */}
+        <section className="max-w-6xl mx-auto px-4 py-14 w-full">
+          <div className="flex items-end justify-between mb-6">
+            <div>
+              <h2 className="font-display text-3xl sm:text-4xl">Assinaturas mensais</h2>
+              <p className="text-sm text-muted-foreground mt-1">Renovação automática. Cancele quando quiser.</p>
+            </div>
+          </div>
+
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {PLANS.map((p) => (
+              <div
+                key={p.name}
+                className={`relative p-6 rounded-2xl border bg-surface flex flex-col transition-all hover:-translate-y-0.5 ${
+                  p.featured
+                    ? "border-primary/60 shadow-glow bg-gradient-to-b from-surface to-accent/20"
+                    : "border-border hover:border-primary/30"
                 }`}
               >
-                {p.cta}
-              </Link>
+                {p.featured && (
+                  <span className="absolute -top-2.5 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-gradient-primary text-primary-foreground uppercase tracking-wider flex items-center gap-1">
+                    <InfinityIcon className="size-3" />
+                    Recomendado
+                  </span>
+                )}
+                <h3 className="font-semibold text-base">{p.name}</h3>
+                <p className="text-xs text-muted-foreground mt-0.5">{p.tagline}</p>
+                <div className="mt-4 flex items-baseline gap-1">
+                  <span className={`text-4xl font-bold ${p.featured ? "bg-gradient-primary bg-clip-text text-transparent" : ""}`}>
+                    {p.price}
+                  </span>
+                  <span className="text-muted-foreground text-xs">{p.period}</span>
+                </div>
+                <ul className="mt-5 space-y-2 text-sm flex-1">
+                  {p.features.map((f) => (
+                    <li key={f} className="flex items-start gap-2">
+                      <Check className="size-3.5 text-primary mt-0.5 shrink-0" />
+                      <span className="text-muted-foreground">{f}</span>
+                    </li>
+                  ))}
+                </ul>
+                <Link
+                  to={p.href}
+                  className={`mt-6 inline-flex items-center justify-center px-4 py-2.5 rounded-lg text-sm font-medium transition-all ${
+                    p.featured
+                      ? "bg-gradient-primary text-primary-foreground hover:shadow-glow"
+                      : "border border-border hover:border-primary/50 hover:bg-accent/30"
+                  }`}
+                >
+                  {p.cta}
+                </Link>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* USAGE PACKS */}
+        <section className="border-t border-border bg-surface/30">
+          <div className="max-w-6xl mx-auto px-4 py-14 w-full">
+            <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 mb-6">
+              <div>
+                <div className="inline-flex items-center gap-1.5 text-xs text-primary font-medium mb-2">
+                  <Zap className="size-3.5" />
+                  Pague pelo uso
+                </div>
+                <h2 className="font-display text-3xl sm:text-4xl">Pacotes avulsos</h2>
+                <p className="text-sm text-muted-foreground mt-1">
+                  Sem mensalidade. Créditos não expiram em 12 meses.
+                </p>
+              </div>
             </div>
-          ))}
-        </div>
-        <p className="text-center text-xs text-muted-foreground mt-8">
-          Pagamento via Stripe e PIX em breve. Por enquanto, todos podem testar com 3 consultas grátis.
-        </p>
+
+            <div className="grid sm:grid-cols-3 gap-4">
+              {PACKS.map((pk) => (
+                <div
+                  key={pk.uses}
+                  className={`relative p-6 rounded-2xl border bg-background flex flex-col transition-all hover:-translate-y-0.5 ${
+                    pk.popular ? "border-primary/50 shadow-glow" : "border-border hover:border-primary/30"
+                  }`}
+                >
+                  {pk.popular && (
+                    <span className="absolute -top-2.5 left-4 px-2 py-0.5 rounded text-[10px] font-semibold bg-primary text-primary-foreground uppercase tracking-wider">
+                      Mais vendido
+                    </span>
+                  )}
+                  <div className="flex items-baseline gap-2">
+                    <span className="font-display text-5xl">{pk.uses}</span>
+                    <span className="text-sm text-muted-foreground">consultas</span>
+                  </div>
+                  <div className="mt-3 flex items-baseline gap-2">
+                    <span className="text-2xl font-bold">{pk.price}</span>
+                    <span className="text-xs text-muted-foreground">à vista</span>
+                  </div>
+                  <p className="text-xs text-muted-foreground mt-1">{pk.per}</p>
+                  <Link
+                    to="/auth"
+                    className={`mt-6 inline-flex items-center justify-center px-4 py-2.5 rounded-lg text-sm font-medium transition-all ${
+                      pk.popular
+                        ? "bg-gradient-primary text-primary-foreground hover:shadow-glow"
+                        : "border border-border hover:border-primary/50 hover:bg-accent/30"
+                    }`}
+                  >
+                    Comprar pacote
+                  </Link>
+                </div>
+              ))}
+            </div>
+
+            <div className="mt-8 p-4 rounded-xl border border-primary/20 bg-accent/20 flex items-start gap-3">
+              <InfinityIcon className="size-4 text-primary mt-0.5 shrink-0" />
+              <p className="text-sm text-muted-foreground">
+                <span className="text-foreground font-medium">Dica:</span> no plano <span className="text-primary font-medium">Ilimitado (R$145/mês)</span> você não precisa comprar pacotes — todas as consultas estão liberadas sem cobrança adicional.
+              </p>
+            </div>
+
+            <p className="text-center text-xs text-muted-foreground mt-10">
+              Pagamento via Stripe e PIX em breve. Comece grátis com 3 consultas.
+            </p>
+          </div>
+        </section>
       </main>
       <SiteFooter />
     </div>
