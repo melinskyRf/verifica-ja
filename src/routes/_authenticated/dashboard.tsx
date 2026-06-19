@@ -82,12 +82,12 @@ function Dashboard() {
           </Link>
         </div>
 
-        {profile && profile.credits <= 0 && (
+        {profile && profile.plan !== "unlimited" && profile.credits <= 0 && (
           <div className="mb-4 p-4 rounded-xl border border-warning/30 bg-warning/5 flex items-start gap-3">
             <AlertTriangle className="size-5 text-warning shrink-0 mt-0.5" />
             <div className="flex-1">
               <p className="text-sm font-medium text-warning">Você ficou sem créditos</p>
-              <p className="text-xs text-muted-foreground mt-0.5">Faça upgrade para continuar verificando contatos.</p>
+              <p className="text-xs text-muted-foreground mt-0.5">Compre um pacote ou assine o plano Ilimitado.</p>
             </div>
             <Link to="/plans" className="px-3 py-1.5 rounded-md bg-warning text-warning-foreground text-xs font-medium hover:opacity-90 shrink-0">
               Ver planos
@@ -99,14 +99,15 @@ function Dashboard() {
 
         <div className="grid sm:grid-cols-3 gap-4 mt-8">
           <StatCard
-            icon={<Zap className="size-4" />}
+            icon={profile?.plan === "unlimited" ? <InfinityIcon className="size-4 text-primary" /> : <Zap className="size-4" />}
             label="Créditos restantes"
-            value={profile?.credits ?? 0}
+            value={profile?.plan === "unlimited" ? "∞" : (profile?.credits ?? 0)}
             sub={`Plano ${profile?.plan ?? "free"}`}
           />
           <StatCard icon={<History className="size-4" />} label="Consultas feitas" value={stats.total} sub="No total" />
           <StatCard icon={<AlertTriangle className="size-4" />} label="Alertas" value={stats.alerts} sub="Atenção ou risco" />
         </div>
+
 
         <section className="mt-10">
           <h2 className="text-sm font-semibold mb-3 flex items-center gap-2 text-muted-foreground uppercase tracking-wider">
