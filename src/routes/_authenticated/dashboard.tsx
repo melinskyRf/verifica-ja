@@ -153,6 +153,12 @@ function Dashboard() {
           )}
         </section>
       </main>
+      <NoCreditsDialog
+        open={blockDialog.open}
+        onClose={() => setBlockDialog((s) => ({ ...s, open: false }))}
+        reason={blockDialog.reason}
+        message={blockDialog.msg}
+      />
     </div>
   );
 }
