@@ -1,7 +1,12 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
+import { useMutation } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
-import { Check, Zap, Infinity as InfinityIcon, Sparkles } from "lucide-react";
+import { Check, Zap, Infinity as InfinityIcon, Sparkles, Loader2 } from "lucide-react";
+import { purchasePack } from "@/lib/search.functions";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/plans")({
   head: () => ({
