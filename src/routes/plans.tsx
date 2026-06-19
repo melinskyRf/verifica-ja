@@ -1,7 +1,12 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
+import { useMutation } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
-import { Check, Zap, Infinity as InfinityIcon, Sparkles } from "lucide-react";
+import { Check, Zap, Infinity as InfinityIcon, Sparkles, Loader2 } from "lucide-react";
+import { purchasePack } from "@/lib/search.functions";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/plans")({
   head: () => ({
@@ -59,13 +64,33 @@ const PLANS = [
   },
 ];
 
-const PACKS = [
+const PACKS: { uses: 10 | 20 | 35; price: string; per: string; popular?: boolean }[] = [
   { uses: 10, price: "R$9,90", per: "R$0,99 / consulta" },
   { uses: 20, price: "R$19,90", per: "R$1,00 / consulta", popular: true },
   { uses: 35, price: "R$35,90", per: "R$1,03 / consulta" },
 ];
 
 function Plans() {
+  const router = useRouter();
+  const buyFn = useServerFn(purchasePack);
+  const buy = useMutation({
+    mutationFn: async (packSize: 10 | 20 | 35) => {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) {
+        router.navigate({ to: "/auth" });
+        throw new Error("Faça login para comprar.");
+      }
+      return buyFn({ data: { packSize } });
+    },
+    onSuccess: (res) => {
+      toast.success(`+${res.creditsAdded} créditos adicionados! Saldo: ${res.newBalance}`);
+      router.navigate({ to: "/dashboard" });
+    },
+    onError: (e) => {
+      const msg = (e as Error).message;
+      if (!msg.includes("Faça login")) toast.error(msg);
+    },
+  });
   return (
     <div className="min-h-screen flex flex-col">
       <SiteHeader />
@@ -180,16 +205,22 @@ function Plans() {
                     <span className="text-xs text-muted-foreground">à vista</span>
                   </div>
                   <p className="text-xs text-muted-foreground mt-1">{pk.per}</p>
-                  <Link
-                    to="/auth"
-                    className={`mt-6 inline-flex items-center justify-center px-4 py-2.5 rounded-lg text-sm font-medium transition-all ${
+                  <button
+                    type="button"
+                    onClick={() => buy.mutate(pk.uses)}
+                    disabled={buy.isPending}
+                    className={`mt-6 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium transition-all disabled:opacity-60 ${
                       pk.popular
                         ? "bg-gradient-primary text-primary-foreground hover:shadow-glow"
                         : "border border-border hover:border-primary/50 hover:bg-accent/30"
                     }`}
                   >
-                    Comprar pacote
-                  </Link>
+                    {buy.isPending && buy.variables === pk.uses ? (
+                      <><Loader2 className="size-4 animate-spin" /> Processando…</>
+                    ) : (
+                      "Comprar pacote"
+                    )}
+                  </button>
                 </div>
               ))}
             </div>
