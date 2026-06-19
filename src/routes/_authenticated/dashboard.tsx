@@ -24,6 +24,10 @@ function Dashboard() {
   const fetchDashboard = useServerFn(getDashboardData);
   const submit = useServerFn(runSearch);
   const [autoRan, setAutoRan] = useState(false);
+  const [blockDialog, setBlockDialog] = useState<{ open: boolean; reason: "no_credits" | "rate_limit"; msg?: string }>({
+    open: false,
+    reason: "no_credits",
+  });
 
   const { data, refetch } = useQuery({
     queryKey: ["dashboard"],
@@ -36,7 +40,16 @@ function Dashboard() {
       refetch();
       router.navigate({ to: "/search/$id", params: { id: res.searchId } });
     },
-    onError: (e) => toast.error((e as Error).message),
+    onError: (e) => {
+      const msg = (e as Error).message ?? "";
+      if (msg.includes("NO_CREDITS")) {
+        setBlockDialog({ open: true, reason: "no_credits", msg: msg.replace("NO_CREDITS:", "").trim() });
+      } else if (msg.includes("RATE_LIMIT")) {
+        setBlockDialog({ open: true, reason: "rate_limit", msg: msg.replace("RATE_LIMIT:", "").trim() });
+      } else {
+        toast.error(msg);
+      }
+    },
   });
 
   useEffect(() => {
