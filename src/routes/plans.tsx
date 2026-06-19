@@ -64,13 +64,33 @@ const PLANS = [
   },
 ];
 
-const PACKS = [
+const PACKS: { uses: 10 | 20 | 35; price: string; per: string; popular?: boolean }[] = [
   { uses: 10, price: "R$9,90", per: "R$0,99 / consulta" },
   { uses: 20, price: "R$19,90", per: "R$1,00 / consulta", popular: true },
   { uses: 35, price: "R$35,90", per: "R$1,03 / consulta" },
 ];
 
 function Plans() {
+  const router = useRouter();
+  const buyFn = useServerFn(purchasePack);
+  const buy = useMutation({
+    mutationFn: async (packSize: 10 | 20 | 35) => {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) {
+        router.navigate({ to: "/auth" });
+        throw new Error("Faça login para comprar.");
+      }
+      return buyFn({ data: { packSize } });
+    },
+    onSuccess: (res) => {
+      toast.success(`+${res.creditsAdded} créditos adicionados! Saldo: ${res.newBalance}`);
+      router.navigate({ to: "/dashboard" });
+    },
+    onError: (e) => {
+      const msg = (e as Error).message;
+      if (!msg.includes("Faça login")) toast.error(msg);
+    },
+  });
   return (
     <div className="min-h-screen flex flex-col">
       <SiteHeader />
