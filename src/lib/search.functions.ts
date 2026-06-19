@@ -164,31 +164,72 @@ export const runSearch = createServerFn({ method: "POST" })
         score: finalResult.score,
         risk_level: finalResult.riskLevel,
         result_data: finalResult as any,
-        credits_used: 1,
+        credits_used: isUnlimited ? 0 : 1,
       })
       .select("id")
       .single();
     if (insertErr) throw new Error(insertErr.message);
 
-    // Debit credit + log transaction
-    await supabase
-      .from("profiles")
-      .update({ credits: profile.credits - 1 })
-      .eq("id", userId);
-    await supabase.from("credit_transactions").insert({
-      user_id: userId,
-      type: "use",
-      amount: -1,
-      description: `Consulta de ${searchType}`,
-    });
+    // Debit credit + log transaction (skip se ilimitado)
+    if (!isUnlimited) {
+      await supabase
+        .from("profiles")
+        .update({ credits: profile.credits - 1 })
+        .eq("id", userId);
+      await supabase.from("credit_transactions").insert({
+        user_id: userId,
+        type: "use",
+        amount: -1,
+        description: `Consulta de ${searchType}`,
+      });
+    }
 
     return {
       searchId: searchRow.id,
-      creditsRemaining: profile.credits - 1,
+      creditsRemaining: isUnlimited ? Infinity : profile.credits - 1,
       masked,
       ...finalResult,
     };
   });
+
+const PACKS: Record<number, { credits: number; priceCents: number; label: string }> = {
+  10: { credits: 10, priceCents: 990, label: "Pacote 10 consultas" },
+  20: { credits: 20, priceCents: 1990, label: "Pacote 20 consultas" },
+  35: { credits: 35, priceCents: 3590, label: "Pacote 35 consultas" },
+};
+
+export const purchasePack = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: { packSize: 10 | 20 | 35 }) =>
+    z.object({ packSize: z.union([z.literal(10), z.literal(20), z.literal(35)]) }).parse(input),
+  )
+  .handler(async ({ data, context }) => {
+    const { supabase, userId } = context;
+    const pack = PACKS[data.packSize];
+    if (!pack) throw new Error("Pacote inválido.");
+
+    const { data: profile, error } = await supabase
+      .from("profiles")
+      .select("credits")
+      .eq("id", userId)
+      .single();
+    if (error || !profile) throw new Error("Perfil não encontrado.");
+
+    // TODO: integração real com Stripe/PIX. Por ora, crédito imediato (modo dev).
+    await supabase
+      .from("profiles")
+      .update({ credits: profile.credits + pack.credits })
+      .eq("id", userId);
+    await supabase.from("credit_transactions").insert({
+      user_id: userId,
+      type: "purchase",
+      amount: pack.credits,
+      description: `${pack.label} (R$ ${(pack.priceCents / 100).toFixed(2).replace(".", ",")})`,
+    });
+
+    return { ok: true, creditsAdded: pack.credits, newBalance: profile.credits + pack.credits };
+  });
+
 
 export const submitReport = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
