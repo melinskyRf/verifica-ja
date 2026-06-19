@@ -26,15 +26,32 @@ export const runSearch = createServerFn({ method: "POST" })
       throw new Error("Formato não reconhecido. Digite telefone, CPF, email ou chave PIX.");
     }
 
-    // Check credits
+    // Rate limit: máx 20 consultas/min e 1 a cada 1.5s
+    const sinceMin = new Date(Date.now() - 60_000).toISOString();
+    const { data: recent } = await supabase
+      .from("searches")
+      .select("created_at")
+      .eq("user_id", userId)
+      .gt("created_at", sinceMin)
+      .order("created_at", { ascending: false })
+      .limit(20);
+    if (recent && recent.length >= 20) {
+      throw new Error("RATE_LIMIT: Muitas consultas em pouco tempo. Aguarde um minuto.");
+    }
+    if (recent && recent[0] && Date.now() - new Date(recent[0].created_at).getTime() < 1500) {
+      throw new Error("RATE_LIMIT: Aguarde um instante antes da próxima consulta.");
+    }
+
+    // Check credits (plano ilimitado pula)
     const { data: profile, error: profileErr } = await supabase
       .from("profiles")
       .select("credits, plan")
       .eq("id", userId)
       .single();
     if (profileErr || !profile) throw new Error("Perfil não encontrado.");
-    if (profile.credits <= 0) {
-      throw new Error("Sem créditos disponíveis. Faça upgrade do plano.");
+    const isUnlimited = profile.plan === "unlimited";
+    if (!isUnlimited && profile.credits <= 0) {
+      throw new Error("NO_CREDITS: Sem créditos disponíveis. Faça upgrade do plano ou compre um pacote.");
     }
 
     const normalized = normalizeValue(data.value, searchType);
