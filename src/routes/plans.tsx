@@ -1,12 +1,14 @@
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
+import { useState } from "react";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { Check, Zap, Infinity as InfinityIcon, Sparkles, Loader2 } from "lucide-react";
 import { purchasePack } from "@/lib/search.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { CheckoutConfirmDialog } from "@/components/checkout-confirm-dialog";
 
 export const Route = createFileRoute("/plans")({
   head: () => ({
@@ -73,6 +75,18 @@ const PACKS: { uses: 10 | 20 | 35; price: string; per: string; popular?: boolean
 function Plans() {
   const router = useRouter();
   const buyFn = useServerFn(purchasePack);
+  const [pending, setPending] = useState<typeof PACKS[number] | null>(null);
+
+  const { data: currentCredits } = useQuery({
+    queryKey: ["plans", "current-credits"],
+    queryFn: async () => {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) return null;
+      const { data } = await supabase.from("profiles").select("credits").eq("id", session.user.id).single();
+      return data?.credits ?? 0;
+    },
+  });
+
   const buy = useMutation({
     mutationFn: async (packSize: 10 | 20 | 35) => {
       const { data: { session } } = await supabase.auth.getSession();
@@ -84,6 +98,7 @@ function Plans() {
     },
     onSuccess: (res) => {
       toast.success(`+${res.creditsAdded} créditos adicionados! Saldo: ${res.newBalance}`);
+      setPending(null);
       router.navigate({ to: "/dashboard" });
     },
     onError: (e) => {
@@ -91,6 +106,15 @@ function Plans() {
       if (!msg.includes("Faça login")) toast.error(msg);
     },
   });
+
+  const openCheckout = async (pk: typeof PACKS[number]) => {
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session) {
+      router.navigate({ to: "/auth" });
+      return;
+    }
+    setPending(pk);
+  };
   return (
     <div className="min-h-screen flex flex-col">
       <SiteHeader />
@@ -205,11 +229,15 @@ function Plans() {
                     <span className="text-xs text-muted-foreground">à vista</span>
                   </div>
                   <p className="text-xs text-muted-foreground mt-1">{pk.per}</p>
+                  <div className="mt-4 p-2.5 rounded-lg bg-accent/20 border border-border text-[11px] text-muted-foreground flex items-center justify-between">
+                    <span className="flex items-center gap-1.5"><Zap className="size-3 text-primary" /> 1 crédito / consulta</span>
+                    <span className="text-foreground font-medium">{pk.uses} consultas</span>
+                  </div>
                   <button
                     type="button"
-                    onClick={() => buy.mutate(pk.uses)}
+                    onClick={() => openCheckout(pk)}
                     disabled={buy.isPending}
-                    className={`mt-6 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium transition-all disabled:opacity-60 ${
+                    className={`mt-3 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium transition-all disabled:opacity-60 ${
                       pk.popular
                         ? "bg-gradient-primary text-primary-foreground hover:shadow-glow"
                         : "border border-border hover:border-primary/50 hover:bg-accent/30"
@@ -218,7 +246,7 @@ function Plans() {
                     {buy.isPending && buy.variables === pk.uses ? (
                       <><Loader2 className="size-4 animate-spin" /> Processando…</>
                     ) : (
-                      "Comprar pacote"
+                      "Revisar compra"
                     )}
                   </button>
                 </div>
@@ -239,6 +267,14 @@ function Plans() {
         </section>
       </main>
       <SiteFooter />
+      <CheckoutConfirmDialog
+        open={!!pending}
+        onOpenChange={(o) => !o && !buy.isPending && setPending(null)}
+        pack={pending}
+        currentCredits={currentCredits}
+        isPending={buy.isPending}
+        onConfirm={() => pending && buy.mutate(pending.uses)}
+      />
     </div>
   );
 }
