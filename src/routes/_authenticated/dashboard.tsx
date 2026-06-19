@@ -7,7 +7,8 @@ import { runSearch, getDashboardData } from "@/lib/search.functions";
 import { SearchBar } from "@/components/search-bar";
 import { SiteHeader } from "@/components/site-header";
 import { RiskBadge } from "@/components/risk-badge";
-import { Zap, History, AlertTriangle, ArrowUpRight } from "lucide-react";
+import { NoCreditsDialog } from "@/components/no-credits-dialog";
+import { Zap, History, AlertTriangle, ArrowUpRight, Infinity as InfinityIcon } from "lucide-react";
 import { toast } from "sonner";
 
 const search = z.object({ q: z.string().optional() });
