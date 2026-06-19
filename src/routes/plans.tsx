@@ -205,16 +205,22 @@ function Plans() {
                     <span className="text-xs text-muted-foreground">à vista</span>
                   </div>
                   <p className="text-xs text-muted-foreground mt-1">{pk.per}</p>
-                  <Link
-                    to="/auth"
-                    className={`mt-6 inline-flex items-center justify-center px-4 py-2.5 rounded-lg text-sm font-medium transition-all ${
+                  <button
+                    type="button"
+                    onClick={() => buy.mutate(pk.uses)}
+                    disabled={buy.isPending}
+                    className={`mt-6 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium transition-all disabled:opacity-60 ${
                       pk.popular
                         ? "bg-gradient-primary text-primary-foreground hover:shadow-glow"
                         : "border border-border hover:border-primary/50 hover:bg-accent/30"
                     }`}
                   >
-                    Comprar pacote
-                  </Link>
+                    {buy.isPending && buy.variables === pk.uses ? (
+                      <><Loader2 className="size-4 animate-spin" /> Processando…</>
+                    ) : (
+                      "Comprar pacote"
+                    )}
+                  </button>
                 </div>
               ))}
             </div>
