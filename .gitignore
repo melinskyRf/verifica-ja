@@ -30,3 +30,14 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Local configuration and generated files
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+.output/
+.nitro/
+.tanstack/
+*.tsbuildinfo
